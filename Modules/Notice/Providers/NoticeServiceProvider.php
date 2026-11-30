@@ -17,6 +17,7 @@ class NoticeServiceProvider extends ServiceProvider
     {
         $this->registerConfig();
         $this->loadMigrationsFrom(module_path($this->moduleName, 'Database/Migrations'));
+        $this->loadViewsFrom(module_path($this->moduleName, 'Resources/views'), $this->moduleNameLower);
 
         if ($this->app->runningInConsole()) {
             $this->commands([PublishScheduledNotices::class, NotifyNoticeRecipients::class]);

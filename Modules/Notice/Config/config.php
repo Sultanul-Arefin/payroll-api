@@ -13,6 +13,7 @@ return [
     //  'after_response' = right after the HTTP response, NO queue worker needed (default)
     //  'queue'          = real queue (needs `php artisan queue:work` running)
     'notify_mode' => 'after_response',
+    'mail_logo_url' => env('NOTICE_MAIL_LOGO_URL'),
 
     'attachment' => [
         'disk' => 'public',
