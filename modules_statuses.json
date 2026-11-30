@@ -21,5 +21,6 @@
     "Report": true,
     "S": true,
     "StaffObjective": true,
-    "IRS": true
+    "IRS": true,
+    "Notice": true
 }

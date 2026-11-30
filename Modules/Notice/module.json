@@ -1,0 +1,11 @@
+{
+    "name": "Notice",
+    "alias": "notice",
+    "description": "Digital notice board: company announcements with targeting, scheduling and read tracking.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Notice\\Providers\\NoticeServiceProvider"
+    ],
+    "files": []
+}
