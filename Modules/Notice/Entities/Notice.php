@@ -30,6 +30,7 @@ class Notice extends Model
         'body',
         'priority',
         'is_pinned',
+        'send_email',
         'status',
         'publish_at',
         'published_at',
@@ -40,6 +41,7 @@ class Notice extends Model
 
     protected $casts = [
         'is_pinned' => 'boolean',
+        'send_email' => 'boolean',
         'attachments' => 'array',
         'publish_at' => 'datetime',
         'published_at' => 'datetime',

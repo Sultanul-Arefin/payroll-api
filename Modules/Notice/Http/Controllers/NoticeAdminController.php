@@ -71,6 +71,7 @@ class NoticeAdminController extends Controller
                 'body' => $this->service->cleanBody($request->input('body')),
                 'priority' => $request->input('priority'),
                 'is_pinned' => $request->boolean('is_pinned'),
+                'send_email' => $request->boolean('send_email'),
                 'status' => $action === 'schedule' ? Notice::STATUS_SCHEDULED : Notice::STATUS_DRAFT,
                 'publish_at' => $action === 'schedule' ? $request->input('publish_at') : null,
                 'expires_at' => $request->input('expires_at'),
@@ -117,6 +118,8 @@ class NoticeAdminController extends Controller
                 'body' => $this->service->cleanBody($request->input('body')),
                 'priority' => $request->input('priority'),
                 'is_pinned' => $request->boolean('is_pinned', $notice->is_pinned),
+                // Email goes out when the notice is published; changing this on a published notice has no effect.
+                'send_email' => $request->boolean('send_email', $notice->send_email),
                 'expires_at' => $request->input('expires_at'),
                 'attachments' => $attachments,
             ]);

@@ -9,6 +9,11 @@ return [
     // Notice body is stored as plain text (tags stripped). Frontend must render it as text.
     'allow_html' => false,
 
+    // How bell notifications are created when a notice is published:
+    //  'after_response' = right after the HTTP response, NO queue worker needed (default)
+    //  'queue'          = real queue (needs `php artisan queue:work` running)
+    'notify_mode' => 'after_response',
+
     'attachment' => [
         'disk' => 'public',
         'path' => 'uploads/notices',

@@ -19,6 +19,13 @@ class SaveNoticeRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        // Form-data sends booleans as text ("true"/"false"/"1"/"0"): normalise them.
+        foreach (['is_pinned', 'send_email'] as $flag) {
+            if ($this->has($flag)) {
+                $this->merge([$flag => filter_var($this->input($flag), FILTER_VALIDATE_BOOLEAN)]);
+            }
+        }
+
         foreach (['targets', 'remove_attachments'] as $field) {
             if (is_string($this->input($field))) {
                 $decoded = json_decode($this->input($field), true);
@@ -39,6 +46,7 @@ class SaveNoticeRequest extends FormRequest
             'body' => ['required', 'string', 'max:20000'],
             'priority' => ['required', Rule::in(Notice::PRIORITIES)],
             'is_pinned' => ['sometimes', 'boolean'],
+            'send_email' => ['sometimes', 'boolean'],
 
             // draft | publish | schedule  (create only; use the /publish endpoint later)
             'action' => [$isUpdate ? 'nullable' : 'required', Rule::in(['draft', 'publish', 'schedule'])],

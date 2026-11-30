@@ -23,7 +23,7 @@ class NoticeService
     {
         $query = User::query()
             ->where('users.company_id', $notice->company_id)
-            ->where('users.status', User::USER_ACTIVE);
+            ->where('users.status', '!=', User::USER_DISABLE);
 
         $targets = $notice->targets;
 
@@ -104,7 +104,7 @@ class NoticeService
      * Flip draft/scheduled -> published exactly once, then fan out notifications in a queued job.
      * Returns false if the notice was already published (or the status changed meanwhile).
      */
-    public function publish(Notice $notice): bool
+    public function publish(Notice $notice, bool $sync = false): bool
     {
         $affected = Notice::query()
             ->whereKey($notice->id)
@@ -118,7 +118,14 @@ class NoticeService
             return false;
         }
 
-        PublishNoticeJob::dispatch($notice->id);
+        if ($sync) {
+            PublishNoticeJob::dispatchSync($notice->id);
+        } elseif (config('notice.notify_mode') === 'queue') {
+            PublishNoticeJob::dispatch($notice->id);
+        } else {
+            // Runs right after the response is sent: works without a queue worker.
+            PublishNoticeJob::dispatchAfterResponse($notice->id);
+        }
 
         return true;
     }
