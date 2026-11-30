@@ -4,6 +4,7 @@ namespace Modules\Notice\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
+use Modules\Notice\Console\NotifyNoticeRecipients;
 use Modules\Notice\Console\PublishScheduledNotices;
 
 class NoticeServiceProvider extends ServiceProvider
@@ -18,7 +19,7 @@ class NoticeServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(module_path($this->moduleName, 'Database/Migrations'));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PublishScheduledNotices::class]);
+            $this->commands([PublishScheduledNotices::class, NotifyNoticeRecipients::class]);
         }
 
         // Needs the server cron: * * * * * php artisan schedule:run

@@ -24,7 +24,7 @@ class PublishScheduledNotices extends Command
             })
             ->orderBy('id')
             ->each(function (Notice $notice) use ($service, &$count) {
-                if ($service->publish($notice)) {
+                if ($service->publish($notice, true)) {
                     $count++;
                 }
             });

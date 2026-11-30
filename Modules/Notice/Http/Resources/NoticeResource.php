@@ -17,6 +17,7 @@ class NoticeResource extends JsonResource
             'body' => $this->body,
             'priority' => $this->priority,
             'is_pinned' => (bool) $this->is_pinned,
+            'send_email' => (bool) $this->send_email,
             'status' => $this->status,
             'publish_at' => $this->publish_at?->format('Y-m-d H:i:s'),
             'published_at' => $this->published_at?->format('Y-m-d H:i:s'),
