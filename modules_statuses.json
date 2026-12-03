@@ -22,5 +22,6 @@
     "S": true,
     "StaffObjective": true,
     "IRS": true,
-    "Notice": true
+    "Notice": true,
+    "Asset": true
 }
