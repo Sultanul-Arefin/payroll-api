@@ -15,6 +15,7 @@ class AssetAssignmentResource extends JsonResource
                 'id' => $this->asset->id,
                 'asset_tag' => $this->asset->asset_tag,
                 'name' => $this->asset->name,
+                'serial_number' => $this->asset->serial_number,
                 'category' => $this->asset->relationLoaded('category') ? $this->asset->category?->name : null,
             ]),
             'user' => $this->whenLoaded('user', fn () => [
