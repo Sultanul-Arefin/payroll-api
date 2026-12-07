@@ -1,0 +1,11 @@
+{
+    "name": "Pension",
+    "alias": "pension",
+    "description": "Pension scheme totals and month-wise employee / company contributions, read from payslips.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Pension\\Providers\\PensionServiceProvider"
+    ],
+    "files": []
+}
