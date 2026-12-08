@@ -1243,59 +1243,89 @@ class PayslipController extends Controller
     }
     public function monthlySummary(Request $request)
     {
+        $user = auth()->user();
         $request->validate(['month' => 'nullable|date_format:Y-m']);
-        $month = $request->input('month', now()->format('Y-m'));
-        [$year, $m] = explode('-', $month);
+        [$year, $month] = explode('-', $request->input('month') ?: now()->format('Y-m'));
 
-        // CHANGE: relation (employee, items) ar date column
-        $payslips = Payslip::with(['employee', 'items'])
-            ->whereYear('payment_date', $year)
-            ->whereMonth('payment_date', $m)
+        $payslips = Payslip::with([
+            'employee',
+            'payslip_details.salary_item',
+            'social_deductions.salary_item_name',
+        ])
+            ->where('company_id', $user->company_id)
+            // Employee / Department Manager shudhu nijer data dekhbe
+            ->when(
+                in_array($user->role_id, [User::EMPLOYEE, User::DEPARTMENT_MANAGER]),
+                fn ($query) => $query->where('employee_id', $user->id)
+            )
+            ->whereYear('first_date', $year)
+            ->whereMonth('first_date', $month)
             ->get();
 
-        $allowances = [];
-        $deductions = [];
         $rows = [];
+        $allowanceTitles = [];
+        $deductionTitles = [];
 
         foreach ($payslips as $p) {
             $id = $p->employee_id;
             $rows[$id] ??= [
                 'id' => $id,
-                'name' => optional($p->employee)->name, // CHANGE
+                'name' => $p->employee?->name,
                 'base' => 0,
                 'allowances' => [],
                 'deductions' => [],
+                'gross' => 0,
+                'total_deduction' => 0,
+                'net' => 0,
             ];
-            $rows[$id]['base'] += (float) $p->basic_salary; // CHANGE
 
-            foreach ($p->items as $item) {
-                // CHANGE: type, title, amount field
-                if ($item->type === 'allowance') {
-                    $key = 'allowances';
-                    $allowances[$item->title] = true;
-                } elseif ($item->type === 'deduction') {
-                    $key = 'deductions';
-                    $deductions[$item->title] = true;
-                } else {
-                    continue;
+            $add = function (string $group, ?string $title, $amount) use (&$rows, &$allowanceTitles, &$deductionTitles, $id) {
+                $amount = (float) $amount;
+                if (!$title || $amount == 0) {
+                    return;
                 }
-                $rows[$id][$key][$item->title] =
-                    ($rows[$id][$key][$item->title] ?? 0) + (float) $item->amount;
+                $rows[$id][$group][$title] = round(($rows[$id][$group][$title] ?? 0) + $amount, 2);
+                if ($group === 'allowances') {
+                    $allowanceTitles[$title] = true;
+                } else {
+                    $deductionTitles[$title] = true;
+                    $rows[$id]['total_deduction'] += $amount;
+                }
+            };
+
+            $add('allowances', 'Additional Pay', $p->additional_pay);
+            $add('allowances', 'Less: Leave', -1 * (float) $p->leave_deduction);
+
+            // category 3, 4 = allowance; 5, 6 = tax
+            foreach ($p->payslip_details as $detail) {
+                $category = (int) $detail->salary_item?->salary_items_category_id;
+                if (in_array($category, [3, 4])) {
+                    $add('allowances', $detail->salary_item->name, $detail->amount);
+                } elseif (in_array($category, [5, 6])) {
+                    $add('deductions', $detail->salary_item->name, $detail->amount);
+                }
             }
+
+            // category 7 = employee deduction
+            foreach ($p->social_deductions as $deduction) {
+                if ((int) $deduction->salary_item_name?->salary_items_category_id === 7) {
+                    $add('deductions', $deduction->salary_item_name->name, $deduction->employee_amount);
+                }
+            }
+
+            $rows[$id]['base'] += (float) $p->wages;
+            $rows[$id]['gross'] += (float) $p->wages + (float) $p->additional_pay
+                - (float) $p->leave_deduction
+                + (float) $p->taxable_allowance + (float) $p->non_taxable_allowance;
+            // same rule as the payslip view
+            $rows[$id]['net'] += ($p->wages <= 0 && $p->hours_worked <= 0) ? 0 : (float) $p->net_pay;
         }
 
-        $rows = array_map(function ($r) {
-            $r['gross'] = round($r['base'] + array_sum($r['allowances']), 2);
-            $r['total_deduction'] = round(array_sum($r['deductions']), 2);
-            $r['net'] = round($r['gross'] - $r['total_deduction'], 2);
-            return $r;
-        }, array_values($rows));
-
         return response()->json([
-            'month' => $month,
-            'allowance_titles' => array_keys($allowances),
-            'deduction_titles' => array_keys($deductions),
-            'rows' => $rows,
+            'month' => "$year-$month",
+            'allowance_titles' => array_keys($allowanceTitles),
+            'deduction_titles' => array_keys($deductionTitles),
+            'rows' => array_values($rows),
         ]);
     }
 }
