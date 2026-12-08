@@ -1261,6 +1261,7 @@ class PayslipController extends Controller
             ->whereYear('first_date', $year)
             ->whereMonth('first_date', $month)
             ->get();
+            
 
         $rows = [];
         $allowanceTitles = [];
