@@ -1261,7 +1261,6 @@ class PayslipController extends Controller
             ->whereYear('first_date', $year)
             ->whereMonth('first_date', $month)
             ->get();
-            
 
         $rows = [];
         $allowanceTitles = [];
@@ -1307,9 +1306,9 @@ class PayslipController extends Controller
                 }
             }
 
-            // category 7 = employee deduction
+            // 7 = social, 8 = other deduction (employee amount only)
             foreach ($p->social_deductions as $deduction) {
-                if ((int) $deduction->salary_item_name?->salary_items_category_id === 7) {
+                if (in_array((int) $deduction->salary_item_name?->salary_items_category_id, [7, 8])) {
                     $add('deductions', $deduction->salary_item_name->name, $deduction->employee_amount);
                 }
             }
