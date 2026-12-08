@@ -1241,4 +1241,61 @@ class PayslipController extends Controller
             return false;
         }
     }
+    public function monthlySummary(Request $request)
+    {
+        $request->validate(['month' => 'nullable|date_format:Y-m']);
+        $month = $request->input('month', now()->format('Y-m'));
+        [$year, $m] = explode('-', $month);
+
+        // CHANGE: relation (employee, items) ar date column
+        $payslips = Payslip::with(['employee', 'items'])
+            ->whereYear('payment_date', $year)
+            ->whereMonth('payment_date', $m)
+            ->get();
+
+        $allowances = [];
+        $deductions = [];
+        $rows = [];
+
+        foreach ($payslips as $p) {
+            $id = $p->employee_id;
+            $rows[$id] ??= [
+                'id' => $id,
+                'name' => optional($p->employee)->name, // CHANGE
+                'base' => 0,
+                'allowances' => [],
+                'deductions' => [],
+            ];
+            $rows[$id]['base'] += (float) $p->basic_salary; // CHANGE
+
+            foreach ($p->items as $item) {
+                // CHANGE: type, title, amount field
+                if ($item->type === 'allowance') {
+                    $key = 'allowances';
+                    $allowances[$item->title] = true;
+                } elseif ($item->type === 'deduction') {
+                    $key = 'deductions';
+                    $deductions[$item->title] = true;
+                } else {
+                    continue;
+                }
+                $rows[$id][$key][$item->title] =
+                    ($rows[$id][$key][$item->title] ?? 0) + (float) $item->amount;
+            }
+        }
+
+        $rows = array_map(function ($r) {
+            $r['gross'] = round($r['base'] + array_sum($r['allowances']), 2);
+            $r['total_deduction'] = round(array_sum($r['deductions']), 2);
+            $r['net'] = round($r['gross'] - $r['total_deduction'], 2);
+            return $r;
+        }, array_values($rows));
+
+        return response()->json([
+            'month' => $month,
+            'allowance_titles' => array_keys($allowances),
+            'deduction_titles' => array_keys($deductions),
+            'rows' => $rows,
+        ]);
+    }
 }
