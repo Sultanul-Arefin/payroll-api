@@ -88,7 +88,7 @@ class PensionService
                 'd.payslip_id', 's.name as item_name',
                 'd.employee_amount', 'd.government_or_company_amount',
                 'd.employee_amount_rate', 'd.government_or_company_amount_rate',
-                'p.first_date', 'p.last_date', 'p.gross_pay_before_tax',
+                'p.first_date', 'p.last_date', 'p.wages as base_amount',
             ])
             ->map(fn ($r) => (array) $r)
             ->all();
@@ -122,7 +122,7 @@ class PensionService
 
             if (! isset($months[$key]['payslips'][$line['payslip_id']])) {
                 $months[$key]['payslips'][$line['payslip_id']] = true;
-                $months[$key]['base'] += (float) $line['gross_pay_before_tax'];
+                $months[$key]['base'] += (float) $line['base_amount'];
             }
 
             $months[$key]['employee_amount'] += (float) $line['employee_amount'];
