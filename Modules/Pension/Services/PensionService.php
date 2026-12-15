@@ -78,21 +78,67 @@ class PensionService
     }
 
     /** All pension lines of one employee, newest first, ready for groupMonths(). */
-    public function employeeLines(int $companyId, int $employeeId, ?int $year = null): array
-    {
-        return $this->lines($companyId, $year)
-            ->where('p.employee_id', $employeeId)
-            ->orderByDesc('p.first_date')
-            ->orderBy('d.id')
-            ->get([
-                'd.payslip_id', 's.name as item_name',
-                'd.employee_amount', 'd.government_or_company_amount',
-                'd.employee_amount_rate', 'd.government_or_company_amount_rate',
-                'p.first_date', 'p.last_date', 'p.gross_pay_before_tax',
-            ])
-            ->map(fn ($r) => (array) $r)
-            ->all();
-    }
+    // public function employeeLines(int $companyId, int $employeeId, ?int $year = null): array
+    // {
+    //     return $this->lines($companyId, $year)
+    //         ->where('p.employee_id', $employeeId)
+    //         ->orderByDesc('p.first_date')
+    //         ->orderBy('d.id')
+    //         ->get([
+    //             'd.payslip_id', 's.name as item_name',
+    //             'd.employee_amount', 'd.government_or_company_amount',
+    //             'd.employee_amount_rate', 'd.government_or_company_amount_rate',
+    //             'p.first_date', 'p.last_date', 'p.wages as base_amount',
+    //         ])
+    //         ->map(fn ($r) => (array) $r)
+    //         ->all();
+    // }
+
+
+/**
+ * All pension lines of one employee, newest first.
+ * Base wage is extracted from payslip_info.items_details
+ * where pay_details = Wages.
+ */
+public function employeeLines(int $companyId, int $employeeId, ?int $year = null): array
+{
+    return $this->lines($companyId, $year)
+        ->where('p.employee_id', $employeeId)
+        ->orderByDesc('p.first_date')
+        ->orderBy('d.id')
+        ->get([
+            'd.payslip_id',
+            's.name as item_name',
+            'd.employee_amount',
+            'd.government_or_company_amount',
+            'd.employee_amount_rate',
+            'd.government_or_company_amount_rate',
+            'p.first_date',
+            'p.last_date',
+            'p.payslip_info',
+        ])
+        ->map(function ($r) {
+            $info = is_array($r->payslip_info)
+                ? $r->payslip_info
+                : json_decode($r->payslip_info ?? '{}', true);
+
+            $items = $info['items_details'] ?? [];
+
+            $wagesItem = collect($items)->first(function ($item) {
+                return strtolower(trim($item['pay_details'] ?? '')) === 'wages';
+            });
+
+            $row = (array) $r;
+
+            $row['base_amount'] = (float) ($wagesItem['amount'] ?? 0);
+
+            unset($row['payslip_info']);
+
+            return $row;
+        })
+        ->all();
+}
+
 
     /**
      * Month-wise rows from pension lines (plain arrays, so it can be unit tested without Laravel).
@@ -120,9 +166,14 @@ class PensionService
                 'items' => [],
             ];
 
+            // if (! isset($months[$key]['payslips'][$line['payslip_id']])) {
+            //     $months[$key]['payslips'][$line['payslip_id']] = true;
+            //     $months[$key]['base'] += (float) $line['base_amount'];
+            // }
+
             if (! isset($months[$key]['payslips'][$line['payslip_id']])) {
                 $months[$key]['payslips'][$line['payslip_id']] = true;
-                $months[$key]['base'] += (float) $line['gross_pay_before_tax'];
+                $months[$key]['base'] += (float) $line['base_amount'];
             }
 
             $months[$key]['employee_amount'] += (float) $line['employee_amount'];
