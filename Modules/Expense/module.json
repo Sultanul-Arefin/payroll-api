@@ -1,0 +1,11 @@
+{
+    "name": "Expense",
+    "alias": "expense",
+    "description": "Employee expense claims with receipts, approval and reimbursement tracking.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Expense\\Providers\\ExpenseServiceProvider"
+    ],
+    "files": []
+}

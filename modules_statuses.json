@@ -24,5 +24,6 @@
     "IRS": true,
     "Notice": true,
     "Asset": true,
-    "Pension": true
+    "Pension": true,
+    "Expense": true
 }
