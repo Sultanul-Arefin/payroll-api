@@ -12,7 +12,7 @@ interface PayslipRepositoryInterface
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 100
+        int $count = 15
     ): CursorPaginator;
 
     /**
