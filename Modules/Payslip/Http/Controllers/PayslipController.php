@@ -1092,7 +1092,7 @@ class PayslipController extends Controller
     public function payslips()
     {
 
-        $rows = 100;
+        $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
