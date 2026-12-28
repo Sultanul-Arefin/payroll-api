@@ -1092,10 +1092,12 @@ class PayslipController extends Controller
     public function payslips()
     {
 
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
+        // $rows = 15;
+        // if (request()?->has('rows')) {
+        //     $rows = (int) request('rows');
+        // }
+
+        $rows = (int) request()->query('rows', 15);
 
         return PayslipResource::collection(
             $this->payslipRepositoryInterface->allWithSearch(
