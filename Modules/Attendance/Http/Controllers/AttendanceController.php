@@ -98,7 +98,8 @@ class AttendanceController extends Controller
 
         // CHECK IF FULL TIME & HAS ALREADY ATTENDANCE, THEN GIVE WARNING
         $allowSplit = (bool) auth()->user()->company?->allow_split_attendance;
-        if($employee_type == User::EMPLOYEE_TYPE_FULL_TIME && $attendance){
+        // if($employee_type == User::EMPLOYEE_TYPE_FULL_TIME && $attendance){
+        if($employee_type == User::EMPLOYEE_TYPE_FULL_TIME && $attendance && !$allowSplit){
             return apiResponse(
                 data: [
                     'message' => 'You can\'t give attendance twice in a day since you\'re a full time employee',
