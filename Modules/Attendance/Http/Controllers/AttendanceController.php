@@ -97,6 +97,7 @@ class AttendanceController extends Controller
         $attendance = $this->attendanceService->checkIfAttendanceExist($request->dates);
 
         // CHECK IF FULL TIME & HAS ALREADY ATTENDANCE, THEN GIVE WARNING
+        $allowSplit = (bool) auth()->user()->company?->allow_split_attendance;
         if($employee_type == User::EMPLOYEE_TYPE_FULL_TIME && $attendance){
             return apiResponse(
                 data: [
@@ -117,6 +118,11 @@ class AttendanceController extends Controller
                     'in_time' => $request->in_time,
                     'out_time' => $request->out_time,
                 ]);
+
+                // notun slot admin approve na kora porjonto pending
+                if ($allowSplit) {
+                    $attendance->update(['status' => Attendance::PENDING]);
+                }
 
                 // ATTENDANCE UPDATE NOTIFICATION
                 $data = [

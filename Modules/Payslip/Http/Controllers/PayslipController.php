@@ -308,6 +308,10 @@ class PayslipController extends Controller
             'payment_date' => 'required|date_format:Y-m-d',
         ]);
 
+        // payroll er age overtime review table fresh kora
+        app(\Modules\Payslip\Http\Services\AttendanceOvertimeService::class)
+            ->sync($request->employee_id, $request->from_date, $request->to_date);
+
         $get_pay_frequency = $this->payslipService->get_pay_frequency($request->employee_id);
         $get_basic = $this->payslipService->get_basic_amount($request->employee_id, $request->from_date, $request->to_date);
         $get_category_one_other_values = $this->getCategoryOneOtherValues($request->employee_id, $request->from_date, $request->to_date);

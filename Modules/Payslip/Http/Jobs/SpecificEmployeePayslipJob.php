@@ -275,6 +275,10 @@ class SpecificEmployeePayslipJob implements ShouldQueue
             foreach($data as $value){
                 $count += $value->generalize_amount;
             }
+
+            // attendance theke auto overtime (regular payroll)
+            $count += app(\Modules\Payslip\Http\Services\AttendanceOvertimeService::class)
+                ->hours($employee_id, request('from_date') ?? $this->from_date, request('to_date') ?? $this->to_date)['overtime'];
             if($count <= 0){
                 return null;
             }
@@ -297,6 +301,10 @@ class SpecificEmployeePayslipJob implements ShouldQueue
             foreach($data as $value){
                 $count += $value->generalize_amount;
             }
+
+            // attendance theke auto overtime (regular payroll)
+            $count += app(\Modules\Payslip\Http\Services\AttendanceOvertimeService::class)
+                ->hours($employee_id, request('from_date') ?? $this->from_date, request('to_date') ?? $this->to_date)['double_overtime'];
             if($count <= 0){
                 return null;
             }

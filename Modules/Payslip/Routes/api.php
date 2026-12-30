@@ -1,9 +1,16 @@
 <?php
 
+use Modules\Payslip\Http\Controllers\OvertimeReviewController;
 use Modules\Payslip\Http\Controllers\PayslipController;
 
 Route::middleware(['json.response'])->prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum'])->group(function () {
+        Route::get('overtime-settings', [OvertimeReviewController::class, 'settings']);
+        Route::post('overtime-settings', [OvertimeReviewController::class, 'update_settings']);
+        Route::get('overtime-reviews', [OvertimeReviewController::class, 'index']);
+        Route::post('overtime-reviews/{review}/approve', [OvertimeReviewController::class, 'approve']);
+        Route::post('overtime-reviews/{review}/reject', [OvertimeReviewController::class, 'reject']);
+
         Route::post('request-for-payslip', [PayslipController::class, 'request_for_payslip']);
         Route::post('leaves-data', [PayslipController::class, 'leaves_data']);
         Route::get('employee-salary-items', [PayslipController::class, 'employee_salary_items']);
