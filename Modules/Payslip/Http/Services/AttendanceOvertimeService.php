@@ -186,9 +186,6 @@ class AttendanceOvertimeService
         if ($mark === Overtime::OVERTIME || $mark === Overtime::DOUBLE_OVERTIME) {
             $extra = $markMinutes;
             $result['type'] = $mark;
-        } elseif ($mark === Overtime::EARLY_DAY_DEPARTURE) {
-            $short = max($short, $markMinutes);
-            $extra = 0;
         } elseif ($mark === Overtime::RECUPERATED) {
             $result['offset'] = min($markMinutes, $debt);
             $debt -= $result['offset'];
